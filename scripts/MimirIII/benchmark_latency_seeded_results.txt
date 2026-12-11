@@ -1,0 +1,53 @@
+=== Parameters (source: ../parameter_files/MimirIII-new.json) ===
+n                        = 4096
+q                        = 1071067262918213633
+sigma                    = 3.2
+plaintext_modulus        = 98305
+decomposition_base_ksk   = 25
+decomposition_base_prime = 3
+database_size            = 3213835
+embedding_length         = 192
+embedding_precision      = 5
+num_clusters             = 1
+cluster_size             = 3213835
+splits_per_cluster       = 785
+num_servers              = 1
+clusters_per_server      = 1
+desired_cluster_index    = 0
+num_component_rings      = 1
+
+=== Communication cost (bit-packed streams) ===
+bits per coefficient     = 60 (ceil(log2 q)), seeds = 128 bits
+digits (ksk / prime)     = 13 / 38, automorphism levels = 12
+streams per query        = 1 up + 1 down (one per component ring)
+item                            theoretical(B)   theor.(MiB)       actual(B)   actual(MiB)     overhead
+one-time eval keys                   5959696.0        5.6836         5959696        5.6836      0.000 %
+upload per query                        1741.0        0.0017            1741        0.0017      0.000 %
+download per query                  48230400.0       45.9961        48230400       45.9961      0.000 %
+total per query (up + down)         48232141.0       45.9978        48232141       45.9978      0.000 %
+actual upload streams    : ring 0 = 1741 B
+actual download streams  : ring 0 = 48230400 B
+
+=== Client setup / registration latency (seeded) ===
+stage                                     n     mean(ms)   median(ms)   stddev(ms)      min(ms)      max(ms)
+client_setup                             50        0.533        0.537        0.046        0.447        0.645
+client eval key generation (seeded)      50       50.316       49.892        1.003       49.183       53.348
+client eval key stream packing           50        5.679        5.645        0.096        5.594        6.000
+eval key unpacking                       50       20.458       20.225        1.028       19.335       23.927
+-> eval key stream unpacking             50        9.164        9.109        0.174        8.952        9.680
+
+=== Per-query latency (seeded, full database in memory) ===
+stage                                  n     mean(ms)   median(ms)   stddev(ms)      min(ms)      max(ms)
+client_query_gen (seeded)             50      140.219      139.395        2.491      137.229      147.045
+client query stream packing           50        0.003        0.003        0.000        0.002        0.005
+server_processing                     50     4701.870     4690.778       41.082     4633.569     4817.556
+-> query unpacking                    50        5.894        6.355        0.851        4.842        7.151
+  -> query stream unpacking           50        0.004        0.004        0.002        0.003        0.019
+-> RLWE ciphertext switching          50     1950.696     1943.842       20.591     1920.178     2007.467
+-> scoring calculations               50     2705.495     2698.898       29.700     2659.910     2802.167
+  -> score computation                50     2673.246     2667.097       29.576     2627.187     2769.989
+  -> RGSW masking                     50        9.225        9.199        0.112        9.026        9.554
+  -> cross-cluster summation          50        0.012        0.012        0.001        0.012        0.015
+-> response stream packing            50       39.779       39.807        0.656       38.714       42.027
+client response stream unpacking      50       69.605       69.306        1.180       67.285       72.881
+client_decrypt                        50       43.893       43.553        0.788       42.952       45.525

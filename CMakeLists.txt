@@ -318,9 +318,11 @@ foreach(bench
         benchmark_latency
         benchmark_latency_pool
         benchmark_latency_seeded
+        benchmark_latency_seeded_c=1
         benchmark_latency_seeded_pool)
-    add_executable(${bench} benchmarks/${bench}.cpp)
-    target_link_libraries(${bench} PRIVATE mimir_core)
+    string(REPLACE "=" "" target ${bench})
+    add_executable(${target} benchmarks/${bench}.cpp)
+    target_link_libraries(${target} PRIVATE mimir_core)
 endforeach()
 
 # parallel (OpenMP)
@@ -329,10 +331,13 @@ foreach(bench
         benchmark_latency_parallel_pool
         benchmark_latency_distributed
         benchmark_latency_seeded_parallel
+        benchmark_latency_seeded_parallel_c=1
         benchmark_latency_seeded_parallel_pool
-        benchmark_latency_seeded_distributed)
-    add_executable(${bench} benchmarks/${bench}.cpp)
-    target_link_libraries(${bench} PRIVATE mimir_core OpenMP::OpenMP_CXX)
+        benchmark_latency_seeded_distributed
+        benchmark_latency_seeded_distributed_c=1)
+    string(REPLACE "=" "" target ${bench})
+    add_executable(${target} benchmarks/${bench}.cpp)
+    target_link_libraries(${target} PRIVATE mimir_core OpenMP::OpenMP_CXX)
 endforeach()
 
 add_executable(benchmark_switch_isolated benchmarks/benchmark_switch_isolated.cpp)
